@@ -1,0 +1,22 @@
+{
+  "name": "deepseek-aurora",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Aurora (极光) — Tauri 2 desktop shell wrapping DeepSeek Harness",
+  "type": "module",
+  "engines": {
+    "node": ">=20.10",
+    "pnpm": ">=9"
+  },
+  "packageManager": "pnpm@9.15.9",
+  "scripts": {
+    "dev:desktop": "pnpm --filter @aurora/desktop run tauri dev",
+    "build:desktop": "pnpm --filter @aurora/desktop run tauri build",
+    "stage:sidecar": "pnpm --filter @aurora/desktop run stage:sidecar",
+    "tauri": "pnpm --filter @aurora/desktop run tauri"
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh": "0.1.0-rc.7",
+    "pnpm": "^11.22.0"
+  }
+}
