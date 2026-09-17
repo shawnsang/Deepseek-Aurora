@@ -26,7 +26,9 @@ pub fn spawn_and_wait_for_ready(
     .shell()
     .sidecar(SIDECAR_NAME)
     .map_err(|e| e.to_string())?
-    .args(["web", "--port", "0"]);
+    // `--no-open` keeps the bundled dsh web server from launching the system
+    // browser — Aurora's own webview navigates to the readiness URL itself.
+    .args(["web", "--port", "0", "--no-open"]);
     let (mut rx, child) = cmd.spawn().map_err(|e| {
         format!("failed to spawn {SIDECAR_NAME} sidecar: {e}")
     })?;

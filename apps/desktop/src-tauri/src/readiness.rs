@@ -12,10 +12,16 @@ const READINESS_PREFIX: &str = "dsh web: ";
 /// recognisable as a readiness line but malformed.
 pub fn parse_readiness_line(line: &str) -> Result<Option<String>, String> {
     let trimmed = line.trim_end_matches('\r');
-    if !trimmed.starts_with(READINESS_PREFIX) {
+    // Accept the prefix both with and without the trailing space so a
+    // bare "dsh web:" is still recognised as a readiness line (and then
+    // rejected below for having no URL, rather than silently ignored).
+    let rest = if let Some(r) = trimmed.strip_prefix(READINESS_PREFIX) {
+        r
+    } else if let Some(r) = trimmed.strip_prefix(READINESS_PREFIX.trim_end()) {
+        r
+    } else {
         return Ok(None);
-    }
-    let rest = &trimmed[READINESS_PREFIX.len()..];
+    };
     let token = rest.split_whitespace().next();
     let url = match token {
         Some(u) if !u.is_empty() => u,
@@ -28,6 +34,16 @@ pub fn parse_readiness_line(line: &str) -> Result<Option<String>, String> {
     if !(url.starts_with("http://") || url.starts_with("https://")) {
         return Err(format!(
             "desktop Host readiness URL must be http(s): {url}"
+        ));
+    }
+    // Reject the scheme-only degenerate case ("dsh web: http://" yields an
+    // empty authority — technically "starts_with http" but not a usable URL).
+    let authority = url
+        .trim_start_matches("http://")
+        .trim_start_matches("https://");
+    if authority.is_empty() || authority.starts_with('/') {
+        return Err(format!(
+            "desktop Host readiness URL has no host: {url}"
         ));
     }
     Ok(Some(url.to_string()))

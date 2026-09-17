@@ -13,6 +13,7 @@
     "dev:desktop": "pnpm --filter @aurora/desktop run tauri dev",
     "build:desktop": "pnpm --filter @aurora/desktop run tauri build",
     "stage:sidecar": "pnpm --filter @aurora/desktop run stage:sidecar",
+    "stage:win": "pnpm --filter @aurora/desktop run stage:win",
     "tauri": "pnpm --filter @aurora/desktop run tauri"
   },
   "dependencies": {

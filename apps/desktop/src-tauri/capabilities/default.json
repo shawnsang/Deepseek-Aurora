@@ -19,7 +19,7 @@
           "name": "binaries/dsh",
           "sidecar": true,
           "args": [
-            "web", "--port", "0",
+            "web", "--port", "0", "--no-open",
             "--profile", "*",
             "plugin", "--profile", "*", "add", "**",
             "plugin", "--profile", "*", "remove", "**",
@@ -36,7 +36,7 @@
           "name": "binaries/dsh",
           "sidecar": true,
           "args": [
-            "web", "--port", "0",
+            "web", "--port", "0", "--no-open",
             "--profile", "*",
             "plugin", "--profile", "*", "add", "**",
             "plugin", "--profile", "*", "remove", "**",

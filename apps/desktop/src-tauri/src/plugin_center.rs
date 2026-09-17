@@ -344,7 +344,7 @@ fn pick_profile_from(home: &std::path::Path) -> Option<String> {
     if !profiles.is_dir() {
         return None;
     }
-    let entries: Vec<String> = std::fs::read_dir(&profiles)
+    let mut entries: Vec<String> = std::fs::read_dir(&profiles)
         .ok()?
         .filter_map(|entry| {
             let e = entry.ok()?;
@@ -362,6 +362,9 @@ fn pick_profile_from(home: &std::path::Path) -> Option<String> {
     if entries.iter().any(|n| n == "web") {
         return Some("web".into());
     }
+    // read_dir order is platform/filesystem-dependent — sort so the fallback
+    // is deterministic across Windows (NTFS) and macOS/Linux.
+    entries.sort();
     Some(entries.into_iter().next().unwrap())
 }
 
@@ -719,7 +722,9 @@ mod tests {
         let profiles = home.join("profiles");
         std::fs::create_dir_all(profiles.join("tui")).unwrap();
         std::fs::create_dir_all(profiles.join("headless")).unwrap();
-        assert_eq!(pick_profile_from(&home).as_deref(), Some("tui"));
+        // After the deterministic-sort fix, fallback picks the first entry
+        // alphabetically ("headless" < "tui"), not the first on disk.
+        assert_eq!(pick_profile_from(&home).as_deref(), Some("headless"));
         let _ = std::fs::remove_dir_all(home);
     }
 
